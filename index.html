@@ -126,7 +126,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
           <p><b>05 / LAND.</b> Reduce power below 35% and touch down on a runway from any direction. Keep speed above 35 and below 205 knots. The gear retracts after liftoff and extends on approach.</p>
           <p><b>06 / SURVIVE.</b> Snow-capped mountains reach above operating altitude. At 30, watch for airships above the clouds. Red lamps mark dangerous chimneys. Beneath the cloud sea is a gas giant, not a swimming pool.</p>
           <p><b>07 / BALLOONS.</b> Press M to find balloons. Their numbers show altitude. Match the target band (orange low 0–9, red mid 10–19, violet OA 20–30), point the nose at a balloon and hold Space. Stop at REARM to reload. F3 tunes the gun and balloon health.</p>
-          <p><b>08 / PATROL.</b> Find the blue fighter northeast on M. Fight in OA, altitude 20–30. Dive below 20 to break contact. Northwatch patrols pursue approaching aircraft across altitude bands. The red altimeter lamp warns of a low descent away from the runway.</p>
+          <p><b>08 / PATROL.</b> Find the blue fighter northeast on M. Fight in OA, altitude 20–30. Dive below 20 to break contact. Northwatch patrols pursue approaching aircraft across altitude bands. The camera zooms in faster during steeper dives and closer when the red altitude warning activates. F3 adjusts dive zoom by airspeed and warning zoom separately.</p>
           <p><b>09 / BRASS POINT.</b> Fly southeast to the range. Slow down for tighter turns. Fire while descending to strafe the bullseyes. Press B once per bomb and release early because it carries your speed. Each wing takes one heavy, two medium or three light bombs. Civilian airships are off limits.</p>
           <p><b>10 / PORT REGRET.</b> Taxi south from runway 18. Stop under the repair hangar for hull repairs, at ADMIN for your flight record or at REARM to fit weapons. The yellow fuel bay supplies fuel and fresh oil. Close a dialog with Esc. Roll and stop again to reopen.</p>
           <div class="notice">ALTITUDE AT ALL AIRPORTS = ZERO · OPERATING CEILING = 30 · BOOST ENDURANCE = 100 SECONDS</div>
@@ -136,7 +136,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
         <div class="overlay crashpanel hidden" id="crashPanel"><div class="panel-head"><div><small>OFFICIAL INCIDENT REPORT</small><h2>UNSCHEDULED LANDING</h2></div></div><div class="panel-body"><canvas id="panic" width="627" height="627"></canvas><h3 id="crashTitle">A minor disagreement with terrain.</h3><p id="crashReason">Your aircraft is no longer airworthy.</p><div class="notice">THE MANAGEMENT DISAVOWS KNOWLEDGE OF YOUR FLIGHT PLAN.</div><button type="button" class="restart" id="crashRestart">↺ ANOTHER ATTEMPT [R]</button></div></div>
         <div class="overlay pausedpanel hidden" id="pausePanel"><div class="panel-head"><div><small>ALL ABOARD</small><h2>TIME SUSPENDED</h2></div></div><div class="panel-body"><p>Press P to resume the flight.</p></div></div>
       </div>
-      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 1.98 / ILLUSTRATED TILES</span></div>
+      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 1.99 / ILLUSTRATED TILES</span></div>
     </div>
     <footer><span>“AIR TRAVEL: A VAST IMPROVEMENT ON THE ALTERNATIVE.” — MINISTRY OF PUBLIC OPTIMISM</span><span>LOCAL TEST BUILD · NO INTERNET REQUIRED</span></footer>
   </div>
@@ -181,7 +181,8 @@ window.SKY = window.SKY || {};
     climbRate:22,
     descentRate:21,
     maxSpeed:515,
-    liftoffSpeed:147
+    liftoffSpeed:147,
+    diveZoomSlow:10, diveZoomCruise:24, diveZoomFast:38, diveZoomWarning:22
   });
   S.tune = {...S.DEFAULT_TUNE};
   S.TUNE_LABELS = [
@@ -201,7 +202,11 @@ window.SKY = window.SKY || {};
     ['climbRate','Climb rate',5,50,1,' alt/s'],
     ['descentRate','Descent rate',5,50,1,' alt/s'],
     ['maxSpeed','Cruise speed (kt)',150,800,0.5,''],
-    ['liftoffSpeed','Takeoff airspeed',65,220,1,'']
+    ['liftoffSpeed','Takeoff airspeed',65,220,1,''],
+    ['diveZoomSlow','Dive zoom · 150 kt',0,100,1,'%'],
+    ['diveZoomCruise','Dive zoom · 515 kt',0,100,1,'%'],
+    ['diveZoomFast','Dive zoom · 800 kt',0,100,1,'%'],
+    ['diveZoomWarning','Altitude warning · extra zoom',0,100,1,'%']
   ];
   S.clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   S.lerp=(a,b,t)=>a+(b-a)*t;
@@ -641,10 +646,26 @@ window.SKY = window.SKY || {};
 (function(S){
   const P=S.P;
   class Renderer{
+    diveZoom=0;
     constructor(canvas){this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
       this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});this.ctx.imageSmoothingEnabled=false;this.cameraMode='fixed';this.c={x:0,y:0,rotation:0};this.atmosphere=new S.Atmosphere();}
     inView(a,pad=0){return Math.abs(a.x-this.c.x)<this.rx+pad&&Math.abs(a.y-this.c.y)<this.ry+pad}
     setCameraMode(mode){this.cameraMode=mode}
+    updateDiveZoom(p,previousAltitude,dt){
+      if(dt<=0)return;
+      const descent=(previousAltitude-p.altitude)/dt;
+      let target=0,response=5;
+      if(descent>0&&!p.grounded&&!p.crashed){
+        const t=S.tune,speed=S.clamp(p.speed,150,800);
+        const zoom=speed<515
+          ?S.lerp(t.diveZoomSlow,t.diveZoomCruise,(speed-150)/365)
+          :S.lerp(t.diveZoomCruise,t.diveZoomFast,(speed-515)/285);
+        target=(zoom+(p.lowWarning?t.diveZoomWarning:0))/100;
+        // Faster vertical descent shortens the time to reach the selected magnification.
+        response=3+.36*descent;
+      }
+      this.diveZoom=S.lerp(this.diveZoom,target,1-Math.exp(-response*dt));
+    }
     feedback(world,p){
       let shake=Math.max(0,world.targets.flash)*36;
       for(const b of world.blast.bursts){
@@ -658,7 +679,7 @@ window.SKY = window.SKY || {};
       const ctx=this.ctx,w=this.canvas.clientWidth,h=this.canvas.clientHeight,pw=w*.15;
       if(!w||!h)return;
       if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}
-      const fit=Math.min(w/S.W,h/S.H),zoom=(.62-.22*S.clamp(plane.altitude/S.CEILING,0,1))*fit;
+      const fit=Math.min(w/S.W,h/S.H),zoom=(.62-.22*S.clamp(plane.altitude/S.CEILING,0,1))*fit*(1+this.diveZoom);
       this.layout={fit,left:(pw-S.PANEL_W*fit)/2,top:(h-S.H*fit)/2};
       ctx.imageSmoothingEnabled=true;
       ctx.clearRect(0,0,w,h);
@@ -831,7 +852,7 @@ window.SKY = window.SKY || {};
       clearTimeout(this.windTimer);
       this.windTimer=setTimeout(()=>notice.hidden=true,1050);
     }
-    resetGame(){this.game.stations?.dialog.close();this.game.renderer.atmosphere.reset();this.game.audio.reset();this.game.plane.reset();this.game.world.targets.reset();this.game.world.rival.reset();
+    resetGame(){this.game.stations?.dialog.close();this.game.renderer.diveZoom=0;this.game.renderer.atmosphere.reset();this.game.audio.reset();this.game.plane.reset();this.game.world.targets.reset();this.game.world.rival.reset();
       const w=this.game.world;this.game.after=0;w.north.reset();w.blast.reset();w.range.reset();w.bombs.reset();
       for(const ship of w.ships){ship.hp=16;ship.hit=0;ship.update(0,w.time)}
       this.game.radio.reset();this.game.plane.x=S.PAINTED_MAP.spawn.x;this.game.plane.y=S.PAINTED_MAP.spawn.y;this.game.paused=false;this.panel=null;this.keySet={};this.syncPanels();this.notify('TEST FLIGHT RESTARTED · E TO ENGAGE MAGNETO',5)}
@@ -2210,7 +2231,8 @@ window.SKY = window.SKY || {};
  function validate(data){
    const values={};
    for(const [name,,min,max] of S.TUNE_LABELS){
-     const n=data[name];if(!Number.isFinite(n)||n<min||n>max)throw Error(name);
+     // Presets saved before 1.99 have no camera controls.
+     const n=name.startsWith('diveZoom')&&!(name in data)?S.DEFAULT_TUNE[name]:data[name];if(!Number.isFinite(n)||n<min||n>max)throw Error(name);
      values[name]=n;
    }
    return values;
@@ -2648,7 +2670,9 @@ window.SKY = window.SKY || {};
       game.world.update(dt);
       const wasCrashed=game.plane.crashed,wasGrounded=game.plane.grounded;
       const fuel=game.plane.fuel,hp=game.plane.hp;
+      const previousAltitude=game.plane.altitude;
       game.plane.update(dt,game.ui.keySet,game.world,txt=>game.ui.notify(txt));
+      game.renderer.updateDiveZoom(game.plane,previousAltitude,dt);
       game.stations.update();
       if(game.plane.fuel>fuel&&game.world.time>=(game.nextPump||0)){
         game.audio.cue('pump');game.nextPump=game.world.time+.62;
