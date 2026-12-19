@@ -111,7 +111,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
           <kbd>← →</kbd><p><strong>Steer</strong><span>Continuous turn; release to level wings</span></p>
           <kbd>E</kbd><p><strong>Magneto / engine</strong><span>Start or shut down</span></p>
           <kbd>B</kbd><p><strong>Release one bomb</strong><span>Airborne only. Two wing racks.</span></p>
-          <kbd>Space</kbd><p><strong>Fire equipped gun</strong><span>Hold to fire. Stop at REARM to change weapons.</span></p>
+          <kbd>Space</kbd><p><strong>Fire equipped gun</strong><span>Hold to fire. Stop in the orange bay to change weapons.</span></p>
           <kbd>W</kbd><p><strong>Wind on / off</strong><span>Adjust wind intensity in F3</span></p>
           <kbd>C</kbd><p><strong>Camera experiment</strong><span>Fixed north / aircraft locked</span></p>
           <kbd>M</kbd><p><strong>Navigation chart</strong><span>Map with live position</span></p>
@@ -122,13 +122,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
           <p><b>01 / START.</b> Press E to engage the magneto. Hold ↑ to add throttle. Fuel is consumed whenever the engine runs, including at idle.</p>
           <p><b>02 / TAXI.</b> With the engine on, steer at rest to pivot. Light throttle moves you on the ground. Dirt slows you down. Keep fast runs on the runway; full-power joyrides over grass terminate without ceremony.</p>
           <p><b>03 / TAKE OFF.</b> Line up with a runway, advance power and build airspeed. A full fuel tank means more weight. A headwind shortens the ground run. Steer into crosswinds after liftoff. Drift fades to zero at the ceiling.</p>
-          <p><b>04 / FLY.</b> ↑/↓ command a throttle lever with a short mechanical delay. Below 35% you descend. Hold altitude at 35–72%. Cruise at 515 kt at 70%. Above 72% you climb. At 95% boost targets 800 kt and triples fuel burn.</p>
+          <p><b>04 / FLY.</b> ↑/↓ command a throttle lever with a short mechanical delay. Below 35% you descend. Hold altitude at 35–72%. With full fuel and two heavy bombs, cruise at 515 kt at 70%. Above 72% you climb. At 95% boost targets 800 kt fully loaded and triples fuel burn.</p>
           <p><b>05 / LAND.</b> Reduce power below 35% and touch down on a runway from any direction. Keep speed above 35 and below 205 knots. The gear retracts after liftoff and extends on approach.</p>
           <p><b>06 / SURVIVE.</b> Snow-capped mountains reach above operating altitude. At 30, watch for airships above the clouds. Red lamps mark dangerous chimneys. Beneath the cloud sea is a gas giant, not a swimming pool.</p>
-          <p><b>07 / BALLOONS.</b> Press M to find balloons. Their numbers show altitude. Match the target band (orange low 0–9, red mid 10–19, violet OA 20–30), point the nose at a balloon and hold Space. Stop at REARM to reload. F3 tunes the gun and balloon health.</p>
+          <p><b>07 / BALLOONS.</b> Press M to find balloons. Their numbers show altitude. Match the target band (orange low 0–9, red mid 10–19, violet OA 20–30), point the nose at a balloon and hold Space. Stop in the orange bay to reload. F3 tunes the gun and balloon health.</p>
           <p><b>08 / PATROL.</b> Find the blue fighter northeast on M. Fight in OA, altitude 20–30. Dive below 20 to break contact. Northwatch patrols pursue approaching aircraft across altitude bands. The camera zooms in faster during steeper dives and closer when the red altitude warning activates. F3 adjusts dive zoom by airspeed and warning zoom separately.</p>
-          <p><b>09 / BRASS POINT.</b> Fly southeast to the range. Slow down for tighter turns. Fire while descending to strafe the bullseyes. Press B once per bomb and release early because it carries your speed. Each wing takes one heavy, two medium or three light bombs. Civilian airships are off limits.</p>
-          <p><b>10 / PORT REGRET.</b> Taxi south from runway 18. Stop under the repair hangar for hull repairs, at ADMIN for your flight record or at REARM to fit weapons. The yellow fuel bay supplies fuel and fresh oil. Close a dialog with Esc. Roll and stop again to reopen.</p>
+          <p><b>09 / BRASS POINT.</b> Fly southeast to the range. Slow down for tighter turns. Fire while descending to strafe the bullseyes. Press B once per bomb and release early because it carries your speed. Leave either wing unarmed or fit one heavy, two medium or three light bombs. Lighter loads improve turning, acceleration and top speed. Civilian airships are off limits.</p>
+          <p><b>10 / PORT REGRET.</b> Taxi south from runway 18. Stop under the repair hangar for hull repairs, in the blue bay for your flight record or in the orange bay to fit weapons. The yellow fuel bay supplies fuel and fresh oil. Close a dialog with Esc. Roll and stop again to reopen.</p>
           <div class="notice">ALTITUDE AT ALL AIRPORTS = ZERO · OPERATING CEILING = 30 · BOOST ENDURANCE = 100 SECONDS</div>
         </div></div>
         <div class="overlay tuner hidden" id="tunePanel"><div class="panel-head"><div><small>AIRCRAFT DEPARTMENT / EXPERIMENTAL SETUP</small><h2>FLIGHT TUNING <span class="rev">LIVE</span></h2></div><button class="close" data-close aria-label="Close">×</button></div><div class="panel-body"><p class="tune-intro"><span id="localWind">Surface wind</span> · W toggles wind</p><div class="presets"><button id="applyPreset">Apply &amp; save JSON</button><button id="loadPreset">Load JSON</button><span id="saveState"></span></div><div id="sliderHost"></div><div class="tune-buttons"><button type="button" id="defaultsButton">RESTORE DEFAULTS</button><button type="button" id="cameraButton">CAMERA: FIXED NORTH</button><button type="button" id="windButton">WIND ON · W</button></div></div></div>
@@ -136,7 +136,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
         <div class="overlay crashpanel hidden" id="crashPanel"><div class="panel-head"><div><small>OFFICIAL INCIDENT REPORT</small><h2>UNSCHEDULED LANDING</h2></div></div><div class="panel-body"><canvas id="panic" width="627" height="627"></canvas><h3 id="crashTitle">A minor disagreement with terrain.</h3><p id="crashReason">Your aircraft is no longer airworthy.</p><div class="notice">THE MANAGEMENT DISAVOWS KNOWLEDGE OF YOUR FLIGHT PLAN.</div><button type="button" class="restart" id="crashRestart">↺ ANOTHER ATTEMPT [R]</button></div></div>
         <div class="overlay pausedpanel hidden" id="pausePanel"><div class="panel-head"><div><small>ALL ABOARD</small><h2>TIME SUSPENDED</h2></div></div><div class="panel-body"><p>Press P to resume the flight.</p></div></div>
       </div>
-      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 1.99 / ILLUSTRATED TILES</span></div>
+      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 2.00 / ILLUSTRATED TILES</span></div>
     </div>
     <footer><span>“AIR TRAVEL: A VAST IMPROVEMENT ON THE ALTERNATIVE.” — MINISTRY OF PUBLIC OPTIMISM</span><span>LOCAL TEST BUILD · NO INTERNET REQUIRED</span></footer>
   </div>
@@ -163,10 +163,13 @@ window.SKY = window.SKY || {};
     twin:{name:'Twin machine gun',rate:1,damage:1},
     cannon:{name:'Cannon',rate:.2,damage:6}
   };
+  // Gameplay mass in kg, per fuel unit and per individual bomb.
+  S.mass={dry:2000,fuel:1};
   S.racks={
-    heavy:{name:'1 heavy',count:1,scale:1,damage:16},
-    medium:{name:'2 medium',count:2,scale:.75,damage:9},
-    light:{name:'3 light',count:3,scale:.55,damage:6}
+    unarmed:{name:'Unarmed',count:0,mass:0,scale:0,damage:0},
+    heavy:{name:'1 heavy',count:1,mass:200,scale:1,damage:16},
+    medium:{name:'2 medium',count:2,mass:85,scale:.75,damage:9},
+    light:{name:'3 light',count:3,mass:50,scale:.55,damage:6}
   };
   S.DEFAULT_TUNE = Object.freeze({
     capacity:300, fireRate:12, bulletSpeed:740, range:860, balloonHP:10,
@@ -312,6 +315,17 @@ window.SKY = window.SKY || {};
       this.gun=gun;this.ammo=S.tune.capacity;this.nextWing=0;
       this.wings=[left,right].map(type=>({type,remaining:S.racks[type].count}));
     }
+    get mass(){
+      const [left,right]=this.wings;
+      return S.mass.dry+this.fuel*S.mass.fuel+
+        left.remaining*S.racks[left.type].mass+right.remaining*S.racks[right.type].mass;
+    }
+    get performance(){
+      if(this.rival)return 1;
+      // Preserve the original handling at full fuel with two heavy bombs.
+      const reference=S.mass.dry+this.capacity*S.mass.fuel+2*S.racks.heavy.mass;
+      return reference/this.mass;
+    }
     get bombs(){return this.wings[0].remaining+this.wings[1].remaining}
     toggleEngine(emit){if(this.crashed)return;if(this.engine){this.engine=false;this.throttle=0;emit('MAGNETO OFF · ENGINE STOPPED');}
       else if(this.fuel>0){this.engine=true;this.exhaustTimer=1.5;emit('ENGINE ON · KEEP HANDS CLEAR OF PROPELLER');}
@@ -334,6 +348,7 @@ window.SKY = window.SKY || {};
       let turnFactor=this.grounded?1:1.35-.55*ratio-.36*excess;
       let turnRate=(this.grounded?tune.groundTurn:tune.turnRate)*Math.PI/180;
       // Retain taxi steering at walking speed.
+      if(!this.grounded)turnRate*=Math.sqrt(this.performance);
       if(this.grounded)turnRate*=1+.35*S.clamp((115-this.speed)/60,0,1);
       this.heading=S.mod(this.heading+agility*steer*turnRate*turnFactor*dt,Math.PI*2);
       let bankTarget=this.grounded?steer*.07:steer*S.clamp(turnFactor,0,1)*.52;
@@ -341,12 +356,14 @@ window.SKY = window.SKY || {};
     }
     airspeed(dt,scale=1){
       const t=S.tune,boost=this.engine&&this.power>=.95;
-      const cruise=this.rival?247.5:t.maxSpeed,limit=cruise*scale;
+      const performance=this.performance,speedFactor=Math.cbrt(performance);
+      const cruise=this.rival?247.5:t.maxSpeed*speedFactor,limit=cruise*scale;
       // Preserve low-power approach speeds and the northeast rival's flight envelope.
       const normal=this.rival?42+this.power/.95*(cruise-42):
         this.power<.35?42+76*this.power/.35:118+(cruise-118)*Math.min(1,(this.power-.35)/.35);
-      const boosted=this.rival?2*cruise:800;
-      const bleedRate=(this.rival?3:9)*t.drag*scale;
+      const boosted=this.rival?2*cruise:800*speedFactor;
+      const drag=t.drag*(this.rival?1:2);
+      const bleedRate=(this.rival?3:9)*drag*scale;
       const target=this.engine?((boost?boosted:normal)*scale):32*scale;
       // Only accelerate the boosted portion of deceleration above normal cruise.
       if(!boost&&this.speed>limit&&t.drag>0){
@@ -354,7 +371,7 @@ window.SKY = window.SKY || {};
         this.speed-=bleed*bleedRate;
         dt-=bleed;
       }
-      const rate=target>this.speed?t.acceleration*(boost?(this.rival?3:6):1):t.drag;
+      const rate=target>this.speed?t.acceleration*performance*(boost?(this.rival?3:6):1):drag;
       this.speed=S.approach(this.speed,target,dt*rate*scale);
     }
     get lowWarning(){
@@ -388,7 +405,7 @@ window.SKY = window.SKY || {};
         let friction=this.lastSurface==='dirt'?.72:this.lastSurface==='grass'?.55:1;
         let weight=.94+this.fuel/this.capacity*.06;
         let target=this.engine?this.power*(232.5/weight):0;
-        let force=target>this.speed?tune.groundAcceleration*friction:tune.drag*1.25;
+        let force=target>this.speed?tune.groundAcceleration*friction*this.performance:tune.drag*2.5;
         this.speed=S.approach(this.speed,target,force*dt);
         if(this.speed<.04)this.speed=0;
         let windEffect=0;
@@ -1605,6 +1622,7 @@ window.SKY = window.SKY || {};
     text(String(p.ammo).padStart(3,'0'),258,886,48,p.ammo<21?'#ff6747':gold);
     rect(g,198,919,118,4,'#a87341');
     for(let i=0;i<2;i++){
+      if(p.wings[i].type==="unarmed")continue;
       g.save();g.globalAlpha=p.wings[i].remaining?1:.24;S.bombSprite(g,216+i*33,975,2.7*S.racks[p.wings[i].type].scale);g.restore();
     }
     text(p.bombs,294,981,56,gold);
@@ -2391,7 +2409,7 @@ window.SKY = window.SKY || {};
     }
     const p=field.pad;
     g.strokeStyle='#ffe39a';g.lineWidth=5;g.strokeRect(p.x,p.y,p.w,p.h);
-    g.fillStyle='#fff0c1';g.font='bold 22px monospace';g.fillText('FUEL',p.x+33,p.y+60);
+    g.fillStyle='#fff0c1';g.font='bold 22px monospace';
     g.translate(0,Y+200);
     const half=r.length/2;
     for(let x=-72;x<=72;x+=36)g.fillRect(x-9,-2,18,4);
@@ -2564,24 +2582,18 @@ window.SKY = window.SKY || {};
     g.moveTo(493,488);g.lineTo(493,522);
     g.lineWidth=2.6;g.strokeStyle='#76432f';g.stroke();
     g.lineWidth=1.3;g.strokeStyle='#ffcb59';g.stroke();
-    for(const [name,[u,v,b,d],color] of bays){
+    for(const [,[u,v,b,d],color] of bays){
       g.fillStyle='#38262f60';g.fillRect(u,v,b,d);
       g.lineWidth=2.8;g.strokeStyle='#493037';g.strokeRect(u,v,b,d);
       g.lineWidth=1.5;g.strokeStyle=color;g.strokeRect(u,v,b,d);
       g.beginPath();g.arc(u+b/2,v+d/2,13,0,Math.PI*2);g.stroke();
       g.fillStyle=color;g.fillRect(u+b/2-8,v+d/2-1,16,2);
-      const label=name==='rearm'?v+d+2:v-15;
-      g.fillStyle='#392632';g.fillRect(u,label,b,12);
-      g.fillStyle=color;g.font='bold 10px monospace';g.textAlign='center';
-      g.fillText(name.toUpperCase(),u+b/2,label+9);
     }
     return c;
   }
   let surface;
   S.drawApron=(g,field,p)=>{
     g.drawImage(surface||(surface=pave()),330,410);
-    g.save();g.fillStyle='#392632';g.fillRect(508,522,45,12);
-    g.font='bold 10px monospace';g.textAlign='center';g.fillStyle='#ffdc7f';g.fillText('FUEL',530,531);g.restore();
     g.drawImage(tower,306,439,60,66);
     // Lift the roof as the player enters the repair hangar from the north.
     const repair=field.bays[0];
