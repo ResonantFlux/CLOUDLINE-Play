@@ -138,7 +138,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17151a}
         <div class="overlay crashpanel hidden" id="crashPanel"><div class="panel-head"><div><small>OFFICIAL INCIDENT REPORT</small><h2>UNSCHEDULED LANDING</h2></div></div><div class="panel-body"><canvas id="panic" width="627" height="627"></canvas><h3 id="crashTitle">A minor disagreement with terrain.</h3><p id="crashReason">Your aircraft is no longer airworthy.</p><div class="notice">THE MANAGEMENT DISAVOWS KNOWLEDGE OF YOUR FLIGHT PLAN.</div><button type="button" class="restart" id="crashRestart">↺ ANOTHER ATTEMPT [R]</button></div></div>
         <div class="overlay pausedpanel hidden" id="pausePanel"><div class="panel-head"><div><small>ALL ABOARD</small><h2>TIME SUSPENDED</h2></div></div><div class="panel-body"><p>Press P to resume the flight.</p></div></div>
       </div>
-      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 2.03 / PORT REGRET</span></div>
+      <div class="monitor-bottomline"><span>F1 CONTROLS</span><span>F2 FLIGHT SCHOOL</span><span>F3 TUNE AIRCRAFT</span><span>C SWITCH CAMERA</span><span>M NAVIGATION CHART</span><span class="bottom-version">BUILD 2.04 / PORT REGRET</span></div>
     </div>
     <footer><span>“AIR TRAVEL: A VAST IMPROVEMENT ON THE ALTERNATIVE.” — MINISTRY OF PUBLIC OPTIMISM</span><span>LOCAL TEST BUILD · NO INTERNET REQUIRED</span></footer>
   </div>
@@ -176,17 +176,17 @@ window.SKY = window.SKY || {};
     light:{name:'3 light',count:3,mass:50,scale:.55,damage:6}
   };
   S.DEFAULT_TUNE = Object.freeze({
-    capacity:300, fireRate:12, bulletSpeed:740, range:860, balloonHP:10,
+    capacity:300, fireRate:12, bulletSpeed:740, range:1300, balloonHP:10,
     windIntensity:200,
-    turnRate:119,
+    turnRate:167,
     groundTurn:67,
-    bankResponse:4.5,
+    bankResponse:12,
     throttleResponse:9,
     acceleration:55,
-    groundAcceleration:108,
-    drag:26,
-    climbRate:33,
-    descentRate:17,
+    groundAcceleration:47,
+    drag:65,
+    climbRate:5,
+    descentRate:8,
     maxSpeed:515,
     liftoffSpeed:147,
     diveZoomSlow:31, diveZoomCruise:46, diveZoomFast:63, diveZoomWarning:70
