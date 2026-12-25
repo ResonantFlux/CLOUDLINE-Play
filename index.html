@@ -933,17 +933,17 @@ window.SKY = window.SKY || {};
     reset(){this.puffs=[];this.next=0;this.pipe=0}
     update(p,w,dt){
       const start=p.exhaustTimer>0;
-      const active=p.engine&&(start||p.power>=.97||p.speed>=S.tune.maxSpeed*.97);
+      const active=p.engine&&(start||p.power>=.95||p.speed>=S.tune.maxSpeed*.97);
       this.next-=dt;
       if(active&&this.next<=0){
         this.next=start?.047:.048;
         const c=Math.cos(p.heading),s=Math.sin(p.heading),wind=w.wind.at(p.x,p.y,p.altitude);
-        const scale=S.airframeScale(p);
-        const roll=p.grounded?0:p.bank*1.5;
+        const airframe=S.damage.geometry(p);
         for(const side of [-1,1]){
-          const x=(side*216*Math.cos(roll)+62*Math.sin(roll))*scale,y=(-224+this.pipe%3*47)*scale;
+          // Canary64 cowling edges at columns 21 and 42, rows 14–16.
+          const [x,y]=airframe.world(32+side*10.5,14.5+this.pipe%3);
           const vx=side*(26+this.random()*16),vy=14+this.random()*17;
-          this.puffs.push({x:p.x+x*c-y*s,y:p.y+x*s+y*c,
+          this.puffs.push({x,y,
             vx:vx*c-vy*s+wind.x,vy:vx*s+vy*c+wind.y,
             age:0,life:(start?1.25:1.04)+this.random()*.55,
             size:start?46:37,img:this.soot[this.pipe%2]});
