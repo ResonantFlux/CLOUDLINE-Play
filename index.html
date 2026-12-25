@@ -1027,7 +1027,7 @@ window.SKY = window.SKY || {};
    for(const x of [6,165])for(const y of [6,112]){circle(x,y,3,ink);circle(x,y-1,2,'#ffce66')}
    box(8,8,155,102,4,ink);g.clip();
    const sky=g.createLinearGradient(0,8,0,94);
-   sky.addColorStop(0,'#44426a');sky.addColorStop(.6,'#ffab69');sky.addColorStop(1,'#ffedb9');
+   sky.addColorStop(0,'#74341a');sky.addColorStop(.6,'#ffab69');sky.addColorStop(1,'#ffedb9');
    g.fillStyle=sky;g.fillRect(8,8,155,102);
    for(let i=0;i<32;i++)circle(8+i*5,73+6*Math.cos(i),9+4*Math.sin(i*4),'#ffdfaa');
    if(drop){
@@ -1234,6 +1234,7 @@ window.SKY = window.SKY || {};
       world.targets.draw(ctx,false);
       world.bombs.draw(ctx,false);world.blast.draw(ctx,this,false);
       if(blend>0)this.atmosphere.overhead(ctx,world,this.c,blend,true);
+      world.practice.draw(ctx,this);
       if(!plane.crashed)player();
       if(world.targets.flash>0){
         ctx.save();ctx.translate(plane.x,plane.y);ctx.rotate(plane.heading);
@@ -1247,6 +1248,7 @@ window.SKY = window.SKY || {};
       world.rival.draw(ctx,this);
       world.targets.draw(ctx,true);
       if(blend<1)this.atmosphere.overhead(ctx,world,this.c,blend,false);
+      world.targets.gunfire.draw(ctx,world.targets.rounds);
       ctx.restore();
       // No permanent text HUD: instruments and F1/F2/F3 carry the information. 
       if((plane.approach||world.bombs.windows.length)&&!plane.crashed){
@@ -1408,7 +1410,7 @@ window.SKY = window.SKY || {};
       this.noticeTimer=setTimeout(()=>notice.hidden=true,1250);
     }
     resetGame(){this.game.stations?.dialog.close();this.game.renderer.diveZoom=0;this.game.renderer.atmosphere.reset();this.game.audio.reset();this.game.plane.reset();this.game.world.targets.reset();this.game.world.rival.reset();
-      const w=this.game.world;this.game.after=0;w.north.reset();w.blast.reset();w.range.reset();w.bombs.reset();
+      const w=this.game.world;this.game.after=0;w.practice.reset();w.north.reset();w.blast.reset();w.range.reset();w.bombs.reset();
       for(const ship of w.ships){ship.hp=16;ship.hit=0;ship.update(0,w.time)}
       this.game.radio.reset();this.game.plane.x=S.PAINTED_MAP.spawn.x;this.game.plane.y=S.PAINTED_MAP.spawn.y;this.game.paused=false;this.panel=null;this.keySet={};this.syncPanels();this.notify('TEST FLIGHT RESTARTED · E TO ENGAGE MAGNETO',5)}
     notify(t,seconds=4){this.toast.textContent=t;this.toastTime=seconds;this.toast.classList.remove('fading')}
@@ -1443,7 +1445,7 @@ window.SKY = window.SKY || {};
       for(const {pad} of w.airports){
         ctx.strokeStyle='#4bffff';ctx.lineWidth=15;ctx.strokeRect(pad.x,pad.y,pad.w,pad.h);
       }
-      w.targets.chart(ctx,scale);w.rival.chart(ctx,scale);
+      w.targets.chart(ctx,scale);w.rival.chart(ctx,scale);w.practice.chart(ctx,scale);
       ctx.translate(p.x,p.y);ctx.rotate(p.heading);ctx.scale(1.65/scale,1.65/scale);
       ctx.fillStyle='#e6251a';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
       const arrow=new Path2D('M0 -12 L8 9 L0 5 L-8 9 Z');
@@ -1608,7 +1610,12 @@ window.SKY = window.SKY || {};
       }
     }
     for(let j=0;j<sum.length;j+=4){
-      for(let c=0;c<3;c++)tile.data[j+c]=sum[j+3]?sum[j+c]/sum[j+3]:175;
+      // Regrade only the repeating sky. Retain the atlas cloud texture and coast alpha.
+      const light=sum[j+3]?(.3*sum[j]+.6*sum[j+1]+.1*sum[j+2])/sum[j+3]:175;
+      const t=S.clamp((light-115)/130,0,1);
+      tile.data[j]=83+126*t;
+      tile.data[j+1]=38+79*t;
+      tile.data[j+2]=25+30*t;
       tile.data[j+3]=255;
     }
     sky.putImageData(tile,0,0);
@@ -2451,6 +2458,110 @@ window.SKY = window.SKY || {};
  S.Rival=Rival;
 })(window.SKY);
 </script>
+  <script>// Unarmed Canary flying a constant, predictable right-hand circuit around Dustpatch.
+(function(S){
+  const center=S.PAINTED_MAP.pixelToWorld(1184,888), radius=960;
+  class PracticeCanary extends S.Aircraft{
+    constructor(game){super();this.game=game}
+    reset(){
+      super.reset();
+      this.arm('single','unarmed','unarmed');
+      Object.assign(this,{aircraftId:'F-02 / CANARY',ammo:0,engine:true,grounded:false,
+        altitude:15,power:.5,speed:210,bank:.13,angle:0});
+      this.place();
+    }
+    place(){
+      this.x=center.x+radius*Math.sin(this.angle);
+      this.y=center.y-radius*Math.cos(this.angle);
+      this.heading=this.angle+Math.PI/2;
+    }
+    update(dt){
+      if(this.disabled)return;
+      this.damage.leak(this.tanks,dt);
+      if(!this.feed.length){this.game.world.targets.disable(this);return}
+      this.angle=(this.angle+dt*this.speed/radius)%(2*Math.PI);
+      this.place();
+    }
+    draw(g,renderer){
+      if(this.disabled||!renderer.inView(this,180))return;
+      const {world,plane}=this.game;
+      S.over(g,this,plane,()=>renderer.drawPlane(g,this,world.time,world.wind));
+    }
+    chart(g,scale){
+      if(this.disabled)return;
+      g.save();
+      g.strokeStyle='#ffcb70ab';g.lineWidth=3/scale;g.setLineDash([12/scale,9/scale]);
+      g.beginPath();g.arc(center.x,center.y,radius,0,Math.PI*2);g.stroke();
+      g.setLineDash([]);g.translate(this.x,this.y);g.scale(1/scale,1/scale);
+      g.fillStyle='#ffcb70';g.strokeStyle='#301a1a';g.lineWidth=5;
+      g.save();g.rotate(this.heading);
+      const arrow=new Path2D('M0 -25 L17 18 L0 10 L-17 18 Z');
+      g.stroke(arrow);g.fill(arrow);g.restore();
+      g.font='bold 30px monospace';g.textAlign='center';
+      const label='F-02 · '+this.altitude;
+      g.strokeText(label,0,-34);g.fillText(label,0,-34);
+      g.restore();
+    }
+  }
+  S.PracticeCanary=PracticeCanary;
+})(window.SKY);
+</script>
+  <script>(function(S){
+  // World-space lengths scale with zoom. Rasterize on the 400-line canvas
+  // so even a diagonal tracer is solid white with one pixel per major-axis step.
+  const length=14*2*4/3;
+  function line(g,x,y,dx,dy){
+    const span=Math.max(1,Math.abs(dx),Math.abs(dy)),steps=Math.round(span);
+    dx/=span;dy/=span;
+    for(let i=0;i<steps;i++)
+      g.fillRect(Math.floor(x+dx*i),Math.floor(y+dy*i),1,1);
+  }
+  class Gunfire{
+    constructor(){this.reset()}
+    reset(){this.cases=[];this.random=S.seedRand(7301)}
+    eject(p,offset,cannon){
+      // The Canary twin receivers sit eight pixels either side of the centre.
+      const side=offset<0?-1:1;
+      const [x,y]=S.damage.geometry(p).world(32+side*(offset?10:3),18);
+      const c=Math.cos(p.heading),s=Math.sin(p.heading);
+      const lateral=side*(136+this.random()*56),forward=(p.speed||0)-40-this.random()*35;
+      this.cases.push({x,y,vx:lateral*c+forward*s,vy:lateral*s-forward*c,
+        angle:p.heading,spin:side*(15+this.random()*14),age:0,life:.65+this.random()*.25,cannon});
+    }
+    update(dt){
+      const drag=Math.exp(-2.2*dt),step=(1-drag)/2.2;
+      for(const q of this.cases){
+        q.x+=q.vx*step;q.y+=q.vy*step;q.vx*=drag;q.vy*=drag;
+        q.angle+=q.spin*dt;q.age+=dt;
+      }
+      this.cases=this.cases.filter(q=>q.age<q.life);
+    }
+    draw(g,rounds){
+      if(!rounds.length&&!this.cases.length)return;
+      const m=g.getTransform();
+      g.save();g.resetTransform();
+      for(const q of this.cases){
+        const x=m.a*q.x+m.c*q.y+m.e,y=m.b*q.x+m.d*q.y+m.f;
+        const t=q.age/q.life,size=(q.cannon?6:4)*(1-.55*t);
+        const a=q.angle+Math.atan2(m.b,m.a),dx=Math.cos(a)*size,dy=Math.sin(a)*size;
+        g.globalAlpha=Math.min(1,3*(1-t));
+        g.fillStyle='#532709';line(g,x,y+1,dx,dy);
+        g.fillStyle='#efaa33';line(g,x,y,dx,dy);
+        g.fillStyle='#fdeaab';g.fillRect(Math.floor(x),Math.floor(y),1,1);
+      }
+      g.globalAlpha=1;g.fillStyle='#fff';
+      for(const q of rounds){
+        const x=m.a*q.x+m.c*q.y+m.e,y=m.b*q.x+m.d*q.y+m.f;
+        // The streak grows out of the muzzle without extending into the cockpit.
+        const trail=Math.min(length,q.travel);
+        line(g,x,y,-trail*(m.a*q.u+m.c*q.v),-trail*(m.b*q.u+m.d*q.v));
+      }
+      g.restore();
+    }
+  }
+  S.Gunfire=Gunfire;
+})(window.SKY);
+</script>
   <script>(function(S){
  const plate=new Image();plate.src=S.RANGE_URL;
  const X=3490,Y=1340,W=1449,H=879.3;
@@ -2681,8 +2792,9 @@ window.SKY = window.SKY || {};
     &&!(Math.abs(x+1775)<425&&Math.abs(y-2126)<360)
     &&!(Math.abs(x+3070)<420&&Math.abs(y+1829)<370);
  class Balloons{
-   constructor(game){this.game=game;this.random=Math.random;this.reset()}
+   constructor(game){this.game=game;this.random=Math.random;this.gunfire=new S.Gunfire();this.reset()}
    reset(){
+     this.gunfire.reset();
      this.targets=[];this.rounds=[];this.sparks=[];this.cool=0;this.flash=0;
      this.limit=S.tune.capacity;this.game.plane.ammo=this.limit;this.max=S.tune.balloonHP;
      const spots=[];
@@ -2709,6 +2821,7 @@ window.SKY = window.SKY || {};
      const twin=!hostile&&p.gun==='twin'&&p.ammo>=2;
      const damage=hostile?1:S.guns[p.gun].damage;
      for(const offset of twin?[-10,10]:[0]){
+       this.gunfire.eject(p,offset,!hostile&&p.gun==='cannon');
        // Keep forward rounds ahead of the aircraft even at full boost.
        const velocity=hostile?S.tune.bulletSpeed:Math.max(S.tune.bulletSpeed,p.speed+180);
        this.rounds.push({born:this.game.world.time,dive,end,damage,velocity,cannon:!hostile&&p.gun==="cannon",origin:p.altitude,x:p.x+u*nose-v*offset,
@@ -2725,7 +2838,7 @@ window.SKY = window.SKY || {};
      if(a.northern)world.north.destroy(a);
      else{
        world.blast.add(a.x,a.y,a.altitude,1);
-       audio.cue('blast');radio.say(0,'Got him! Northeast clear.');
+       audio.cue('blast');radio.say(0,a===world.practice?'Practice Canary down.':'Got him! Northeast clear.');
      }
    }
    impact(a,point,cannon=false){
@@ -2771,6 +2884,7 @@ window.SKY = window.SKY || {};
    update(dt,keys){
      const {plane:p,world:w}=this.game,t=w.time;
      this.settings();
+     this.gunfire.update(dt);
      this.flash-=dt;
      const atPad=p.grounded&&p.speed<1&&w.fuelPadAt(p.x,p.y);
      if(atPad&&atPad!==w.airports[0]&&!keys.fire&&
@@ -2791,7 +2905,7 @@ window.SKY = window.SKY || {};
          this.damage(b,b.hp,b.x,b.y,false);p.crash('The balloon won the argument.',()=>{});break;
        }
      }
-     const friendlyTargets=[...w.north.targets,...this.targets,w.rival,...w.ships,...w.range.targets];
+     const friendlyTargets=[...w.north.targets,...this.targets,w.rival,w.practice,...w.ships,...w.range.targets];
      for(const q of this.rounds){
        const end=q.dive?q.end:S.tune.range;
        if(q.travel>=end){q.spent=true;continue}
@@ -2859,14 +2973,6 @@ window.SKY = window.SKY || {};
        g.lineWidth=5;g.strokeStyle='#32162a';g.strokeText(b.alt,0,-75);g.fillStyle='#fff3cf';g.fillText(b.alt,0,-75);
        g.restore();
      }
-     g.lineCap='round';
-     for(const q of this.rounds){
-       if((S.band(q.z)===2)!==upper)continue;
-       g.globalAlpha=S.clamp(((q.dive?q.end:S.tune.range)-q.travel)/80,.18,1);
-       g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.u*14,q.y-q.v*14);
-       g.strokeStyle='#7b321e';g.lineWidth=6;g.stroke();g.strokeStyle=q.hostile?'#ff542b':'#fff1a0';g.lineWidth=3;g.stroke();
-     }
-     g.globalAlpha=1;
      for(const s of this.sparks){
        if((S.band(s.z)===2)!==upper)continue;
        const f=s.age/(s.pop?.64:.13);g.globalAlpha=1-f;
@@ -3409,6 +3515,7 @@ window.SKY = window.SKY || {};
   game.world.blast=new S.Blast();
   game.world.bombs=new S.Bombs(game);
   game.world.rival=new S.Rival(game);
+  game.world.practice=new S.PracticeCanary(game);
   game.world.targets=new S.Balloons(game);
   game.world.north=new S.North(game);
   game.ui=new S.Interface(game);
@@ -3432,7 +3539,7 @@ window.SKY = window.SKY || {};
       const fuel=game.plane.fuel,wasDamaged=game.plane.damage.damaged;
       const previousAltitude=game.plane.altitude;
       // Preserve start positions for relative swept projectile motion.
-      for(const a of [game.plane,game.world.rival,...game.world.north.planes]){
+      for(const a of [game.plane,game.world.rival,game.world.practice,...game.world.north.planes]){
         a.motion={time:game.world.time,x:a.x,y:a.y};
       }
       game.plane.update(dt,game.ui.keySet,game.world,txt=>game.ui.notify(txt));
@@ -3444,9 +3551,9 @@ window.SKY = window.SKY || {};
       if(wasDamaged&&!game.plane.damage.damaged)game.audio.cue('repair');
       game.world.blast.update(dt);
       game.world.bombs.update(dt);
-      game.world.rival.update(dt);game.world.north.update(dt);
+      game.world.rival.update(dt);game.world.practice.update(dt);game.world.north.update(dt);
       game.world.targets.update(dt,game.ui.keySet);
-      for(const a of [game.plane,game.world.rival,...game.world.north.planes])a.motion=null;
+      for(const a of [game.plane,game.world.rival,game.world.practice,...game.world.north.planes])a.motion=null;
       game.world.range.update(dt);
       game.radio.update(game.plane,dt,game.world.targets.targets.length);
       game.renderer.atmosphere.update(game.plane,game.world,dt);
